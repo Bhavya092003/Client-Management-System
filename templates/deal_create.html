@@ -1,0 +1,377 @@
+{% include "navbar.html" %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>New Deal · @{{ creator.username }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Chrome, Edge, Safari */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        input[name="expected_price"] {
+            font-weight: 600;
+            color: #72cefd;
+        }
+
+        input[name="expected_profit"] {
+            font-weight: 600;
+            color: #3bff89;
+        }
+
+        select[name="currency"] {
+            font-weight: 500;
+        }
+
+        input[name="launched_on"] {
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 30% 60%, rgba(30, 90, 255, 0.45), transparent 45%),
+                radial-gradient(circle at 75% 55%, rgba(200, 70, 255, 0.45), transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(20, 20, 30, 0.8), transparent 60%),
+                #0b0e14;
+            background-attachment: fixed;
+            color: #ffffff;
+        }
+
+        .deal-card {
+            background: rgba(20, 22, 30, 0.85);
+            backdrop-filter: blur(18px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .gradient-title {
+            font-weight: 700;
+            background: linear-gradient(90deg, #9a7cff, #6a5cff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(139, 124, 255, 0.3);
+        }
+
+        .meta {
+            font-size: 14px;
+            color: #b8bdd6;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #b8bdd6;
+            margin-bottom: 4px;
+        }
+
+        .form-control,
+        .form-select {
+            background: rgba(15, 17, 25, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #f1f3ff;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #6c63ff;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.15rem rgba(108, 99, 255, 0.35);
+            background: rgba(15, 17, 25, 1);
+        }
+
+        /* Placeholder text */
+        .form-control::placeholder {
+            color: rgba(180, 190, 255, 0.45);
+            font-weight: 400;
+        }
+
+        /* Number input arrows – subtle */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.4;
+        }
+
+        /* Labels stronger */
+        .form-label {
+            color: #c7ccff;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c63ff, #8a7dff);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: 0.3s ease;
+            box-shadow: 0 0 12px rgba(108, 99, 255, 0.5);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 0 18px rgba(108, 99, 255, 0.8),
+                0 0 36px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-secondary {
+            border-radius: 12px;
+            padding: 10px 18px;
+        }
+
+        .creator-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(108, 99, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #9a7cff;
+            margin-bottom: 20px;
+        }
+
+        .creator-pill span {
+            opacity: 0.8;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<!-- <script>
+    function getCurrencySymbol(code) {
+        const map = {
+            USD: "$",
+            INR: "₹",
+            EUR: "€",
+            GBP: "£"
+        };
+        return map[code] || "";
+    }
+
+    function recalcExpected() {
+        const price = parseFloat(document.getElementById("expected_price").value) || 0;
+        const buyers = parseInt(document.getElementById("expected_buyers").value) || 0;
+        const cut = parseFloat(document.getElementById("my_cut_percentage").value) || 0;
+
+        const revenue = price * buyers;
+        const profit = revenue * (cut / 100);
+
+        document.getElementById("expected_revenue").value = revenue.toFixed(2);
+        document.getElementById("expected_profit").value = profit.toFixed(2);
+
+        // update currency symbol
+        const currency = document.querySelector('select[name="currency"]').value;
+        document.getElementById("currencySymbol").textContent = getCurrencySymbol(currency);
+    }
+
+    // update symbol when currency changes
+    document.querySelector('select[name="currency"]').addEventListener("change", recalcExpected);
+</script>
+ -->
+
+<script>
+    document.addEventListener("wheel", function (event) {
+        const active = document.activeElement;
+        if (active && active.type === "number") {
+            active.blur();   // Removes focus so scrolling won't change the value
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        function getCurrencySymbol(value) {
+            return value.split(" ")[1] || "";
+        }
+
+        window.recalcExpected = function () {
+            const priceEl = document.getElementById("expected_price");
+            const buyersEl = document.getElementById("expected_buyers");
+            const cutEl = document.getElementById("my_cut_percentage");
+            const revenueEl = document.getElementById("expected_revenue");
+            const profitEl = document.getElementById("expected_profit");
+            const currencyEl = document.getElementById("currency");
+            const currencySymbolRevenueEl = document.getElementById("currencySymbolRevenue");
+            const currencySymbolProfitEl = document.getElementById("currencySymbolProfit");
+            const currencySymbolPriceEl = document.getElementById("currencySymbolPrice");
+
+            if (!priceEl || !buyersEl || !cutEl) return;
+
+            const price = parseFloat(priceEl.value) || 0;
+            const buyers = parseInt(buyersEl.value) || 0;
+            const cut = parseFloat(cutEl.value) || 0;
+
+            const revenue = price * buyers;
+            const profit = revenue * (cut / 100);
+
+            if (revenueEl) revenueEl.value = revenue.toFixed(2);
+            if (profitEl) profitEl.value = profit.toFixed(2);
+
+            if (currencyEl && currencySymbolRevenueEl) {
+                currencySymbolRevenueEl.textContent = getCurrencySymbol(currencyEl.value);
+            }
+            if (currencyEl && currencySymbolProfitEl) {
+                currencySymbolProfitEl.textContent = getCurrencySymbol(currencyEl.value);
+            }
+            if (currencyEl && currencySymbolPriceEl) {
+                currencySymbolPriceEl.textContent = getCurrencySymbol(currencyEl.value);
+            }
+        };
+
+        // Bind recalculation to inputs
+        ["expected_price", "expected_buyers", "my_cut_percentage"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener("input", recalcExpected);
+        });
+
+        // Bind currency change
+        const currencySelect = document.getElementById("currency");
+        if (currencySelect) {
+            currencySelect.addEventListener("change", recalcExpected);
+        }
+    });
+</script>
+
+
+<body class="p-4">
+
+    <div class="container" style="max-width: 700px;">
+
+        <div class="deal-card">
+
+            <h3 class="gradient-title mb-2">Create New Deal</h3>
+
+            <div class="creator-pill">
+                @{{ creator.username }}
+                <span>· {{ creator.platform }}</span>
+            </div>
+
+            <form method="POST">
+
+                <label class="form-label">Product Name</label>
+                <input type="text" name="product_name" class="form-control" placeholder="Enter product name" required>
+
+
+                <div class="mb-3">
+                    <label class="form-label">Launched On</label>
+                    <input type="text" name="launched_on" class="form-control"
+                        placeholder="e.g. Zoom, G-meet, Instagram, Shopify, Gumroad, Website" required>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Currency</label>
+                        <select name="currency" id="currency" class="form-select" required>
+                            <option value="USD $">$ USD</option>
+                            <option value="INR ₹">₹ INR</option>
+                            <option value="EUR €">€ EUR</option>
+                            <option value="GBP £">£ GBP</option>
+                            <option value="AUD A$">A$ AUD</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">Expected Price</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-light border-0" id="currencySymbolPrice">$</span>
+
+                            <input type="number" step="0.01" id="expected_price" name="expected_price"
+                                class="form-control" oninput="recalcExpected()" placeholder="e.g. 500" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-5">
+                        <label class="form-label">Expected Buyers</label>
+                        <input type="number" id="expected_buyers" name="expected_buyers" class="form-control"
+                            value="{{ creator.expected_buyers or '' }}" min="0" placeholder="Enter expected buyers"
+                            readonly>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label class="form-label">Expected Revenue</label>
+
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-light border-0"
+                                id="currencySymbolRevenue">$</span>
+
+                            <input type="number" id="expected_revenue" name="expected_revenue" class="form-control"
+                                readonly>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row g-3 mt-1">
+
+                    <div class="col-md-4">
+                        <label class="form-label">My Cut (%)</label>
+                        <input type="number" id="my_cut_percentage" name="my_cut_percentage" oninput="recalcExpected()"
+                            class="form-control" placeholder="e.g. 30" step="0.1" required>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">Expected Profit</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-light border-0"
+                                id="currencySymbolProfit">$</span>
+                            <input type="number" id="expected_profit" name="expected_profit" class="form-control"
+                                readonly>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mb-4 mt-2">
+                    <label class="form-label">Deal Status</label>
+                    <select name="deal_status" class="form-select" required>
+                        <option>Proposed</option>
+                        <option>Negotiating</option>
+                        <option>Active</option>
+                        <option>Closed</option>
+                        <option>Paused</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/creator/{{ creator.id }}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        Create Deal
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

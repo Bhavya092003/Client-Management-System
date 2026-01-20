@@ -1,0 +1,1241 @@
+{% include "navbar.html" %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ creator.username }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        #all-deals {
+            transition: max-height 0.4s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 30% 60%, rgba(30, 90, 255, 0.45), transparent 45%),
+                radial-gradient(circle at 75% 55%, rgba(200, 70, 255, 0.45), transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(20, 20, 30, 0.8), transparent 60%),
+                #0b0e14;
+            background-attachment: fixed;
+            color: #ffffff;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, rgba(20, 22, 35, 0.9), rgba(40, 20, 60, 0.9));
+            border-radius: 20px;
+            padding: 28px;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-username {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #9a7cff, #6a5cff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-name {
+            color: #b8bdd6;
+            font-size: 14px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .profile-item {
+            background: rgba(15, 17, 25, 0.8);
+            border-radius: 14px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .profile-item .label {
+            font-size: 12px;
+            color: #9aa3ff;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .profile-item .value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .creator_status-badge {
+            background: rgba(108, 99, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 10px;
+            color: #9a7cff;
+            font-weight: 600;
+        }
+
+        .profile-footer {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #8a8fa8;
+        }
+
+        .creator-image {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .creator-placeholder {
+            width: 90px;
+            height: 90px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .card,
+        .delete-modal-card {
+            background: rgba(20, 22, 30, 0.75);
+            backdrop-filter: blur(18px);
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .gradient-title {
+            font-weight: 700;
+            background: linear-gradient(90deg, #9a7cff, #6a5cff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(139, 124, 255, 0.3);
+        }
+
+        .meta {
+            color: #b8bdd6;
+            font-size: 14px;
+        }
+
+        textarea,
+        input {
+            background: rgba(15, 17, 25, 0.8);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        textarea:focus,
+        input:focus {
+            border-color: #6c63ff;
+            box-shadow: 0 0 0 0.15rem rgba(108, 99, 255, 0.35);
+        }
+
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .deals-toggle-btn {
+            background: linear-gradient(135deg, #6c63ff, #8b5cf6);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px rgba(108, 99, 255, 0.35);
+        }
+
+        .deals-toggle-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(108, 99, 255, 0.5);
+        }
+
+        .deals-toggle-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+        }
+
+        .deal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .deal-item {
+            background: linear-gradient(145deg, #0f1020, #0b0c1a);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .deal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .deal-date {
+            font-size: 13px;
+            color: #a1a1c2;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(108, 99, 255, 0.2);
+            color: #b8b5ff;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .deal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .deal-field {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .deal-field span {
+            color: #9ca3af;
+            font-size: 11px;
+            display: block;
+        }
+
+        .deal-field strong {
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .deal-field.highlight {
+            background: rgba(108, 99, 255, 0.12);
+            border: 1px solid rgba(108, 99, 255, 0.35);
+        }
+
+        .deal-field.profit {
+            background: rgba(0, 255, 170, 0.08);
+            border: 1px solid rgba(0, 255, 170, 0.3);
+        }
+
+        .deal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .deal-edit-btn {
+            background: rgba(108, 99, 255, 0.2);
+            color: #c7c4ff;
+            border: 1px solid rgba(108, 99, 255, 0.4);
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+
+        .deal-delete-btn {
+            background: rgba(255, 77, 77, 0.15);
+            color: #ff9a9a;
+            border: 1px solid rgba(255, 77, 77, 0.4);
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #6c63ff, #8a7dff);
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 0 12px rgba(108, 99, 255, 0.5);
+            transition: 0.25s ease;
+        }
+
+        .edit-btn:hover {
+            box-shadow:
+                0 0 16px rgba(108, 99, 255, 0.8),
+                0 0 32px rgba(108, 99, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #1abc9c);
+            border: none;
+            transition: all 0.3s ease;
+            margin-right: 8px;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #4ff192, #2edab7);
+            border: none;
+        }
+
+        .form-select,
+        .form-control {
+            background: rgba(15, 17, 25, 0.9);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #6c63ff;
+            box-shadow: 0 0 0 0.15rem rgba(108, 99, 255, 0.35);
+        }
+
+        /* Add Note Card */
+        .notes-card {
+            background: rgba(18, 20, 30, 0.85);
+        }
+
+        /* Textarea */
+        .note-input {
+            min-height: 120px;
+            background: rgba(10, 12, 20, 0.9);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .note-input::placeholder {
+            color: #888;
+        }
+
+        /* Save Button */
+        .save-note-btn {
+            background: linear-gradient(135deg, #4f7cff, #6c63ff);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .save-note-btn:hover {
+            background: linear-gradient(135deg, #6c63ff, #8a7dff);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(108, 99, 255, 0.5);
+        }
+
+        /* Saved Notes and Deals */
+        .note-item,
+        .deal-item {
+            background: rgba(15, 18, 28, 0.85);
+            border-left: 4px solid #6c63ff;
+            padding: 16px 18px;
+        }
+
+        /* Timestamp */
+        .note-header,
+        .deal-header {
+            font-size: 12px;
+            color: #9aa3ff;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .note-actions button {
+            pointer-events: auto;
+            z-index: 10;
+            position: relative;
+        }
+
+        .note-edit-btn {
+            background: rgba(108, 99, 255, 0.15);
+            color: #b8b5ff;
+            border: none;
+            border-radius: 10px;
+            padding: 4px 12px;
+            font-size: 12px;
+            transition: 0.2s ease;
+            border: 1px solid rgba(108, 99, 255, 0.4);
+        }
+
+        .note-save-row .btn {
+            width: 90px;
+            height: 36px;
+            padding: 0;
+        }
+
+        .note-delete-btn {
+            background: rgba(255, 80, 80, 0.15);
+            border: 1px solid rgba(255, 80, 80, 0.4);
+            color: #ff6b6b;
+            border-radius: 10px;
+            padding: 4px 12px;
+            font-size: 12px;
+        }
+
+        .note-edit-btn:hover,
+        .note-delete-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Note Text */
+        .note-content,
+        .deal-content {
+            color: #e6e9ff;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 2px;
+        }
+
+        .image-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 18px;
+            box-shadow: 0 0 40px rgba(108, 99, 255, 0.6);
+            animation: zoomIn 0.3s ease;
+        }
+
+        .delete-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .delete-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .delete-modal-content {
+            background: rgba(20, 22, 35, 0.95);
+            border-radius: 18px;
+            padding: 28px 30px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .delete-modal-content h4 {
+            font-weight: 700;
+        }
+
+        .delete-modal-content .btn-danger {
+            background: linear-gradient(135deg, #ff4d4d, #d63031);
+            border: none;
+        }
+
+        .delete-note-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .delete-note-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .alert-success {
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            color: #2ecc71;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .deal-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .deal-item {
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .deal-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(108, 99, 255, 0.4);
+        }
+
+        .history-column {
+            max-height: 400px;
+            /* adjust as you like */
+            background: rgba(15, 17, 25, 0.95);
+            padding: 22px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            /* Firefox */
+            position: sticky;
+            top: 0;
+            padding-bottom: 8px;
+            z-index: 2;
+        }
+
+        .history-list {
+            padding-top: 12px;
+        }
+
+
+        .history-item {
+            border-left: 2px solid #6c63ff;
+            padding-left: 12px;
+            margin-bottom: 12px;
+            color: white;
+        }
+
+        .history-item span {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .history-item[data-type="status"] p {
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        .history-column::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-column::-webkit-scrollbar-thumb {
+            background: rgba(108, 99, 255, 0.5);
+            border-radius: 10px;
+        }
+
+        .history-column::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .history-header {
+            margin-bottom: 14px;
+        }
+
+        .history-filters {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .history-filters button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .history-filters button.active {
+            background: #6c63ff;
+            color: #fff;
+        }
+
+        .creator-history-column {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        #editForm {
+            animation: fadeIn 0.3s ease;
+        }
+
+        #editForm label {
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".column").forEach(col => {
+            if (col.querySelector(".creator-card")) {
+                col.classList.add("active");
+            }
+        });
+    });
+
+    function animateCounter(el, target, duration = 800) {
+        let start = 0;
+        const step = Math.max(1, Math.floor(target / (duration / 16)));
+
+        const interval = setInterval(() => {
+            start += step;
+            if (start >= target) {
+                el.textContent = target.toLocaleString();
+                clearInterval(interval);
+            } else {
+                el.textContent = start.toLocaleString();
+            }
+        }, 16);
+    }
+
+    function toggleEdit() {
+        const form = document.getElementById("editForm");
+
+        if (form.style.display === "none" || form.style.display === "") {
+            form.style.display = "block";
+            form.scrollIntoView({ behavior: "smooth" });
+        } else {
+            form.style.display = "none";
+        }
+    }
+
+    function openImageModal(src) {
+        const modal = document.getElementById("imageModal");
+        const img = document.getElementById("modalImage");
+
+        img.src = src;
+        modal.classList.add("show");
+    }
+
+    function confirmDelete(creatorId) {
+        const modal = document.getElementById("deleteModal");
+        const form = document.getElementById("deleteForm");
+
+        form.action = `/delete_creator/${creatorId}`;
+        modal.classList.add("show");
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("deleteModal").classList.remove("show");
+    }
+
+    document.querySelectorAll("[data-count]").forEach(el => {
+        const target = parseInt(el.dataset.count);
+        animateCounter(el, target);
+    });
+
+    function toggleDeals() {
+        const allDeals = document.getElementById("all-deals");
+        const btn = document.getElementById("toggle-btn");
+
+        if (allDeals.style.display === "none") {
+            allDeals.style.display = "block";
+            btn.innerText = "Hide Deals";
+        } else {
+            allDeals.style.display = "none";
+            btn.innerText = "See All Deals";
+        }
+    }
+
+    let noteToDelete = null;
+
+    /* ---------- EDIT NOTE ---------- */
+    function enableEditNote(e, noteId) {
+        e.stopPropagation();
+
+        const content = document.getElementById(`note-content-${noteId}`);
+        const saveRow = document.getElementById(`note-save-${noteId}`);
+
+        content.setAttribute("contenteditable", "true");
+        content.focus();
+
+        content.style.outline = "2px solid #6c63ff";
+        content.style.borderRadius = "8px";
+        content.style.padding = "8px";
+
+        saveRow.style.display = "flex";
+    }
+
+    function cancelEditNote(noteId) {
+        const content = document.getElementById(`note-content-${noteId}`);
+        const saveRow = document.getElementById(`note-save-${noteId}`);
+
+        content.textContent = content.dataset.original;
+        content.setAttribute("contenteditable", "false");
+        content.style.outline = "none";
+
+        saveRow.style.display = "none";
+    }
+
+    function saveNote(noteId) {
+        const content = document.getElementById(`note-content-${noteId}`);
+        const newText = content.textContent.trim();
+
+        fetch(`/note/${noteId}/update`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                content: newText
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    content.dataset.original = newText;
+                    content.setAttribute("contenteditable", "false");
+                    content.style.outline = "none";
+                    document.getElementById(`note-save-${noteId}`).style.display = "none";
+                } else {
+                    alert("Failed to update note");
+                }
+            });
+    }
+
+    /* ---------- DELETE NOTE ---------- */
+    function openDeleteNoteModal(noteId) {
+        noteToDelete = noteId;
+        document.getElementById("deleteNoteModal").classList.add("show");
+    }
+
+    function closeDeleteNoteModal() {
+        noteToDelete = null;
+        document.getElementById("deleteNoteModal").classList.remove("show");
+    }
+
+    function confirmDeleteNote() {
+        if (!noteToDelete) return;
+
+        fetch(`/note/${noteToDelete}/delete`, { method: "POST" })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById(`note-${noteToDelete}`).remove();
+                    closeDeleteNoteModal();
+                }
+            });
+    }
+
+    function filterCreatorHistory(type) {
+        document.querySelectorAll(".history-item").forEach(item => {
+            item.style.display =
+                (type === "all" || item.dataset.type.includes(type)) ? "block" : "none";
+        });
+
+        document.querySelectorAll(".history-filters button").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        event.target.classList.add("active");
+    }
+
+</script>
+
+
+<div id="imageModal" class="image-modal" onclick="closeImageModal()">
+    <img id="modalImage">
+</div>
+<div id="deleteModal" class="image-modal">
+    <div class="card" style="max-width:400px; text-align:center;">
+        <h5 class="gradient-title mb-3">Delete Creator?</h5>
+        <p class="meta">Are you sure you want to permanently delete this creator?<br>
+            <br>
+            This will also remove all of their data.
+        </p>
+
+        <form id="deleteForm" method="POST">
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="deleteNoteModal" class="delete-note-modal">
+    <div class="delete-modal-card">
+        <h5 class="gradient-title mb-2">Delete Note?</h5>
+        <p class="meta">This action cannot be undone.</p>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-secondary" onclick="closeDeleteNoteModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmDeleteNote()">Delete</button>
+        </div>
+    </div>
+</div>
+
+
+<body class="p-4">
+
+    <div class="container" style="max-width: 1100px;">
+
+        <!-- Creator Profile -->
+        <div class="card profile-card mb-4">
+
+            <div class="profile-header">
+                <div class="d-flex align-items-center gap-3">
+
+                    {% if creator.image %}
+                    <img src="{{ url_for('static', filename='uploads/' + creator.image) }}" class="creator-image"
+                        onclick="openImageModal(this.src)">
+                    {% else %}
+                    <div class="creator-placeholder"></div>
+                    {% endif %}
+                    <div>
+                        <h3 class="profile-username">@{{ creator.username }}</h3>
+                        <p class="profile-name">{{ creator.creator_name or "—" }}</p>
+                    </div>
+                </div>
+
+                <button class="btn edit-btn" onclick="toggleEdit()">Edit</button>
+            </div>
+
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <span class="label">Niche</span>
+                    <span class="value">{{ creator.niche or "—" }}</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Platform</span>
+                    <span class="value">{{ creator.platform }}</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Followers</span>
+                    <span class="value">{{ creator.followers }}</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Status</span>
+                    <span class="value creator_status-badge">{{ creator.creator_status }}</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Email</span>
+                    <span class="value">{{ creator.email or "Not added" }}</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Phone</span>
+                    <span class="value">{{ creator.phone_number or "Not added" }}</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Engagement Rate</span>
+                    <span class="value">{{ creator.engagement_rate }} %</span>
+                </div>
+
+                <div class="profile-item">
+                    <span class="label">Expected Buyers</span>
+                    <span class="value">{{ creator.expected_buyers }}</span>
+                </div>
+            </div>
+
+            <div class="profile-footer">
+                Last Updated: {{ creator.creator_status_updated_at.strftime("%d %b %Y") }}
+            </div>
+
+        </div>
+
+        <!-- Edit Form -->
+        <div id="editForm" class="card mb-4" style="display:none;">
+            <h5 class="gradient-title mb-3">Edit Creator Info</h5>
+
+            <form method="POST" action="/update_creator" enctype="multipart/form-data" class="row g-3">
+
+                <input type="hidden" name="creator_id" value="{{ creator.id }}">
+
+                <div class="col-md-6">
+                    <label class="meta">Username</label>
+                    <input type="text" name="username" class="form-control" value="{{ creator.username }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Platform</label>
+                    <select name="platform" class="form-select">
+                        <option {% if creator.platform=="Instagram" %}selected{% endif %}>Instagram</option>
+                        <option {% if creator.platform=="YouTube" %}selected{% endif %}>YouTube</option>
+                        <option {% if creator.platform=="TikTok" %}selected{% endif %}>TikTok</option>
+                        <option {% if creator.platform=="Twitter (X)" %}selected{% endif %}>Twitter (X)</option>
+                        <option {% if creator.platform=="LinkedIn" %}selected{% endif %}>LinkedIn</option>
+                        <option {% if creator.platform=="Facebook" %}selected{% endif %}>Facebook</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Followers</label>
+                    <input type="number" name="followers" class="form-control" value="{{ creator.followers }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Status</label>
+                    <select name="creator_status" class="form-select">
+                        {% for s in
+                        ["Lead","Outreach","Negotiating","Active","Closed","Rejected","No-Response","Paused"] %}
+                        <option {% if creator.creator_status==s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Name</label>
+                    <input type="text" name="creator_name" class="form-control"
+                        value="{{ creator.creator_name or '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Niche</label>
+                    <input type="text" name="niche" class="form-control" value="{{ creator.niche or '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ creator.email or '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Phone</label>
+                    <input type="tel" name="phone_number" class="form-control" value="{{ creator.phone_number or '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="meta">Profile Image / Logo</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                </div>
+
+                <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-secondary" onclick="toggleEdit()">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Deals -->
+        <div class="card mb-4">
+            <h5 class="gradient-title">Current / Latest Deal</h5>
+
+            <a href="/creator/{{ creator.id }}/deal/new" class="btn btn-primary" style="margin-bottom: 16px;">
+                + Create Deal
+            </a>
+
+            {% if latest_deal %}
+            <!-- Latest Deal -->
+            <a href="/deal/{{ latest_deal.id }}" class="deal-link">
+                <div class="card deal-item mb-3" id="deal-{{ latest_deal.id }}" data-latest="true">
+                    <div class="deal-header">
+                        <span class="deal-date">
+                            {{ latest_deal.deal_status_updated_at.strftime("%d %b %Y, %H:%M") }}
+                        </span>
+                        <span class="deal-status badge-status">
+                            {{ latest_deal.deal_status }}
+                        </span>
+                    </div>
+
+                    <div class="deal-grid">
+                        <div class="deal-field">
+                            <span>Product</span>
+                            <strong>{{ latest_deal.product_name }}</strong>
+                        </div>
+
+                        <div class="deal-field">
+                            <span>Price</span>
+                            <strong>
+                                {% if latest_deal.actual_price %}
+                                {{ latest_deal.currency }} {{ latest_deal.actual_price }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="deal-field">
+                            <span>Buyers</span>
+                            <strong>
+                                {% if latest_deal.actual_buyers %}
+                                {{ latest_deal.actual_buyers | round }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="deal-field highlight">
+                            <span>Overall Revenue</span>
+                            <strong>
+                                {% if latest_deal.actual_revenue %}
+                                {{ latest_deal.currency }} {{ latest_deal.actual_revenue }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="deal-field">
+                            <span>My Cut</span>
+                            <strong>{{ latest_deal.my_cut_percentage }}%</strong>
+                        </div>
+
+                        <div class="deal-field profit">
+                            <span>My Profit</span>
+                            <strong>
+                                {% if latest_deal.my_profit %}
+                                {{ latest_deal.currency }} {{ latest_deal.my_profit }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% else %}
+            <p class="meta">No deals yet.</p>
+            {% endif %}
+
+            <!-- All Deals (Hidden) -->
+            <div id="all-deals" style="display: none;">
+                {% for deal in deals[1:] %}
+                <a href="/deal/{{ deal.id }}" class="deal-link">
+                    <div class="card deal-item mb-3" id="deal-{{ deal.id }}">
+                        <div class="deal-header">
+                            <span class="deal-date">
+                                {{ deal.deal_status_updated_at.strftime("%d %b %Y, %H:%M") }}
+                            </span>
+                            <span class="deal-status badge-status">
+                                {{ deal.deal_status }}
+                            </span>
+                        </div>
+
+                        <div class="deal-grid">
+                            <div class="deal-field">
+                                <span>Product</span>
+                                <strong>{{ deal.product_name }}</strong>
+                            </div>
+
+                            <div class="deal-field">
+                                <span>Price</span>
+                                <strong>{{ deal.currency }}{{ deal.expected_price }}</strong>
+                            </div>
+
+                            <div class="deal-field">
+                                <span>Buyers</span>
+                                <strong>{{ deal.expected_buyers | round }}</strong>
+                            </div>
+
+                            <div class="deal-field highlight">
+                                <span>Overall Revenue</span>
+                                <strong>{{ deal.currency }}{{ deal.expected_revenue }}</strong>
+                            </div>
+
+                            <div class="deal-field">
+                                <span>My Cut</span>
+                                <strong>{{ deal.my_cut_percentage }}%</strong>
+                            </div>
+
+                            <div class="deal-field profit">
+                                <span>My Profit</span>
+                                <strong>{{ deal.currency }}{{ deal.expected_profit }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            {% if deals|length > 1 %}
+            <button class="deals-toggle-btn w-100" onclick="toggleDeals()" id="toggle-btn">
+                See All Deals
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- Notes -->
+        <div class="card mb-4 notes-card">
+            <h5 class="gradient-title mb-3">Add Note</h5>
+
+            <form method="POST" action="/add_note">
+                <input type="hidden" name="creator_id" value="{{ creator.id }}">
+
+                <textarea name="content" class="form-control note-input mb-3"
+                    placeholder="Write something about this creator..." required></textarea>
+
+                <button class="btn btn-primary save-note-btn">Save Note</button>
+            </form>
+
+            <!-- Notes List -->
+            {% for note in notes %}
+            <div class="card note-item mb-3" id="note-{{ note.id }}">
+                <div class="note-header">
+                    <span class="note-time">
+                        {{ note.created_at.strftime("%d %b %Y, %H:%M") }}
+                    </span>
+
+                    <div class="note-actions">
+                        <button class="btn btn-sm note-edit-btn" onclick="enableEditNote(event, {{ note.id }})">
+                            Edit
+                        </button>
+
+                        <button class="btn btn-sm note-delete-btn" onclick="openDeleteNoteModal({{ note.id }})">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <div class="note-content" id="note-content-{{ note.id }}" data-original="{{ note.content|e }}"
+                    contenteditable="false">
+                    {{ note.content }}
+                </div>
+
+                <div class="note-save-row" id="note-save-{{ note.id }}" style="display:none;">
+                    <button class="btn btn-success btn-sm" onclick="saveNote({{ note.id }})">
+                        Save
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="cancelEditNote({{ note.id }})">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- HISTORY -->
+        <div class="card mb-4">
+            <div class="history-header">
+                <h5 class="gradient-title">Creator History</h5>
+
+                <div class="history-filters">
+                    <button onclick="filterCreatorHistory('all')">All</button>
+                    <button onclick="filterCreatorHistory('status')">Status</button>
+                    <button onclick="filterCreatorHistory('contact')">Contact</button>
+                    <button onclick="filterCreatorHistory('other')">Other</button>
+                </div>
+            </div>
+            <div class="history-column" class="creator-history-column">
+
+
+
+                <div class="history-list">
+                    {% for h in history %}
+                    <div class="history-item" data-type="{% if 'status' in h.action.lower() %}status
+                            {% elif 'email' in h.action.lower() or 'phone' in h.action.lower() %}contact
+                            {% else %}other{% endif %}">
+                        <span>{{ h.created_at.strftime("%d %b %Y, %H:%M") }}</span>
+                        <p>{{ h.action }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Delete Creator -->
+        <div class="card mt-4" style="background: rgba(30,10,10,0.6); border:1px solid rgba(255,0,0,0.2);">
+            <h5 class="gradient-title text-danger">Danger Zone</h5>
+
+            <p class="meta">
+                This action will permanently delete this creator and all of their data.
+            </p>
+
+            <button class="btn btn-danger" onclick="confirmDelete('{{ creator.id }}')">
+                Delete Creator
+            </button>
+        </div>
+    </div>
+</body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="container mt-3">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+</html>

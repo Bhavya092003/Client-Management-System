@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Profit Potential Calculator</title>
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .app-container {
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Main heading */
+        h3 {
+            color: #ffffff !important;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+        }
+
+        /* Result heading */
+        h5 {
+            color: #ffffff !important;
+            font-weight: 600;
+            text-shadow: 0 0 6px rgba(46, 204, 113, 0.3);
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 30% 60%, rgba(30, 90, 255, 0.55), transparent 45%),
+                radial-gradient(circle at 75% 55%, rgba(200, 70, 255, 0.55), transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(20, 20, 30, 0.8), transparent 60%),
+                #0b0e14;
+            background-attachment: fixed;
+            color: #ffffff;
+        }
+
+        .dashboard-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: #ffcc80;
+            font-weight: 600;
+            text-decoration: none;
+            text-shadow: 0 0 6px rgba(255, 204, 128, 0.6);
+            transition: 0.2s;
+        }
+
+        .dashboard-btn:hover {
+            background: rgba(255, 204, 128, 0.12);
+            color: #ffdca8;
+            text-shadow: 0 0 12px rgba(255, 204, 128, 0.9);
+        }
+
+        .calculator-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px 15px;
+        }
+
+        .header-message {
+            background: rgba(200, 255, 255, 0.15);
+            color: #c9ffff;
+            text-align: center;
+            min-height: 32px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            white-space: nowrap;
+            animation: fadeOut 3s forwards;
+        }
+
+        .calculator-card {
+            padding: 1.3rem !important;
+            max-width: 900px;
+            max-height: 900px;
+            width: 100%;
+            background: rgba(20, 22, 30, 0.75);
+            backdrop-filter: blur(18px);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-control,
+        .form-select {
+            background: rgba(15, 17, 25, 0.7);
+            color: #e8ebff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .form-control::placeholder {
+            color: #9aa0b4;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: rgba(15, 17, 25, 0.85);
+            border-color: #6c63ff;
+            box-shadow: 0 0 0 0.15rem rgba(108, 99, 255, 0.35),
+                0 0 12px rgba(108, 99, 255, 0.4);
+            color: #25f3cd;
+        }
+
+        ::selection {
+            background: rgba(108, 99, 255, 0.35);
+            /* soft purple glow */
+            color: #24f698;
+        }
+
+        .input-group-text {
+            background: rgba(15, 17, 25, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .list-group-item,
+        .form-label,
+        option {
+            color: #e6e9f0 !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c63ff, #8a7dff);
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow:
+                0 0 12px rgba(108, 99, 255, 0.8),
+                0 0 25px rgba(108, 99, 255, 0.6),
+                0 0 40px rgba(108, 99, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #1abc9c);
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            box-shadow:
+                0 0 12px rgba(46, 204, 113, 0.8),
+                0 0 25px rgba(46, 204, 113, 0.6),
+                0 0 40px rgba(46, 204, 113, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-secondary {
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(15, 17, 25, 0.7);
+        }
+
+        .btn-outline-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .result-card {
+            background: rgba(20, 22, 30, 0.7);
+            border-radius: 14px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .result-title {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+        }
+
+        .result-box {
+            background: rgba(15, 17, 25, 0.8);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .result-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .result-box.highlight {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(138, 125, 255, 0.15));
+            border: 1px solid rgba(108, 99, 255, 0.4);
+        }
+
+        .result-box.highlight.profit {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.2), rgba(26, 188, 156, 0.15));
+            border: 1px solid rgba(46, 204, 113, 0.4);
+        }
+    </style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleCustomProfit() {
+        if (select.value === "custom") {
+            customInput.style.display = "block";
+            customInput.required = true;
+        } else {
+            customInput.style.display = "none";
+            customInput.required = false;
+            customInput.value = select.value;   // sync preset value
+        }
+    }
+
+    function validateUsername() {
+        const username = document.getElementById("usernameField").value.trim();
+
+        if (username === "") {
+            alert("Please enter a username before saving the creator.");
+            return false; // Stops form submission
+        }
+
+        return true; // Allows form submission
+    }
+
+    function setProfit(value) {
+        const input = document.getElementById("profitInput");
+        input.value = value;
+        input.readOnly = true;
+        input.classList.remove("custom-profit");
+    }
+
+    function setCustom() {
+        const input = document.getElementById("profitInput");
+        input.readOnly = false;
+        input.classList.add("custom-profit");
+        input.focus();
+    }
+
+    setTimeout(() => {
+        const msg = document.getElementById("headerMessage");
+        if (msg) msg.remove();
+    }, 3000);
+</script>
+
+
+
+<body class="d-flex justify-content-center align-items-center min-vh-100">
+
+    <!-- <a href="/" class="btn btn-outline-secondary mt-3">Go to Dashboard</a> -->
+
+
+    <div class="card shadow p-4 calculator-card app-container">
+        <!-- <a href="/" class="text-decoration-none" style="color:#ffcc80; font-weight:600;">
+            ← Dashboard
+        </a> -->
+        <div class="d-flex justify-content-between align-items-center mb-3" style="margin-bottom: 0rem !important;">
+            <a href="/" class="dashboard-btn">Dashboard</a>
+
+            <!-- {% if message %} -->
+            <div class="header-message" id="headerMessage">
+                {{ message or "" }}
+            </div>
+            <!-- {% endif %} -->
+
+            <button type="submit" name="action" value="save" class="btn btn-success" form="calculatorForm"
+                onclick="return validateUsername()">
+                Save Creator
+            </button>
+        </div>
+
+
+
+        <!-- <h3 class="text-center mb-4">Profit Potential Calculator</h3> -->
+        <div class="calculator-header">
+            <!-- <a href="/dashboard" class="dashboard-btn">Dashboard</a> -->
+
+            <h3 class="calculator-title">Profit Potential Calculator</h3>
+
+            <!-- <button type="submit" name="action" value="save" class="btn btn-success save-btn" form="calculatorForm"
+                onclick="return validateUsername()">
+                Save Creator -->
+            </button>
+        </div>
+
+        <!-- {% if message %}
+        <div class="alert alert-info text-center">
+            {{ message }}
+        </div>
+        {% endif %} -->
+
+
+        <form method="POST" id="calculatorForm">
+
+            <div class="row g-3">
+
+                <!-- LEFT COLUMN -->
+                <div class="col-md-6">
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" id="usernameField" class="form-control"
+                            value="{{ form_data.get('username', '') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Platform</label>
+                        <select name="platform" class="form-select" required>
+                            <option {% if form_data.get('platform')=='YouTube' %}selected{% endif %}>YouTube
+                            </option>
+                            <option {% if form_data.get('platform', 'Instagram' )=='Instagram' %}selected{% endif %}>
+                                Instagram</option>
+                            <option {% if form_data.get('platform')=='TikTok' %}selected{% endif %}>TikTok</option>
+                            <option {% if form_data.get('platform')=='Twitter (X)' %}selected{% endif %}>Twitter (X)
+                            </option>
+                            <option {% if form_data.get('platform')=='LinkedIn' %}selected{% endif %}>LinkedIn
+                            </option>
+                            <option {% if form_data.get('platform')=='Facebook' %}selected{% endif %}>Facebook
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Product Cost</label>
+                        <input type="number" step="0.01" name="product_cost" class="form-control" required
+                            value="{{ form_data.get('product_cost', '') }}">
+                    </div>
+
+                    <!-- <div class="mb-3">
+                        <label class="form-label">Currency</label>
+                        <select name="currency" class="form-select" required>
+                            <option value="$" {% if form_data.get('currency')=='USD' %}selected{% endif %}>$ USD
+                            </option>
+                            <option value="₹" {% if form_data.get('currency')=='INR' %}selected{% endif %}>₹ INR
+                            </option>
+                            <option value="€" {% if form_data.get('currency')=='EUR' %}selected{% endif %}>€ EUR
+                            </option>
+                            <option value="£" {% if form_data.get('currency')=='GBP' %}selected{% endif %}>£ GBP
+                            </option>
+                            <option value="A$" {% if form_data.get('currency')=='AUD' %}selected{% endif %}>A$ AUD
+                            </option>
+                        </select>
+                    </div> -->
+
+                    <div class="mb-3">
+                        <label class="form-label">Currency</label>
+                        <select name="currency" class="form-select" required>
+                            <option value="$" {% if form_data.get('currency', '$' )=='$' %}selected{% endif %}>$ USD
+                            </option>
+                            <option value="₹" {% if form_data.get('currency')=='₹' %}selected{% endif %}>₹ INR
+                            </option>
+                            <option value="€" {% if form_data.get('currency')=='€' %}selected{% endif %}>€ EUR
+                            </option>
+                            <option value="£" {% if form_data.get('currency')=='£' %}selected{% endif %}>£ GBP
+                            </option>
+                            <option value="A$" {% if form_data.get('currency')=='A$' %}selected{% endif %}>A$ AUD
+                            </option>
+                        </select>
+                    </div>
+
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="col-md-6">
+
+                    <div class="mb-3">
+                        <label class="form-label">Followers</label>
+                        <input type="number" name="followers" class="form-control" required
+                            value="{{ form_data.get('followers', '') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Engagement Rate</label>
+                        <div class="input-group">
+                            <input type="number" step="0.01" name="engagement" class="form-control" required
+                                value="{{ form_data.get('engagement', '') }}">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+
+                    <!-- <div class="mb-3">
+                        <label class="form-label">Your Profit %</label>
+
+                        <select class="form-select" id="profitSelect" onchange="toggleCustomProfit()">
+                            <option value="">Select %</option>
+                            <option value="25">25%</option>
+                            <option value="30" selected>30%</option>
+                            <option value="35">35%</option>
+                            <option value="40">40%</option>
+                            <option value="45">45%</option>
+                            <option value="50">50%</option>
+                            <option value="custom">Custom</option>
+                        </select>
+
+                        <input type="number" step="0.1" name="profit" id="customProfit" class="form-control mt-2"
+                            placeholder="Enter custom %" style="display:none;"
+                            value="{{ form_data.get('profit', '') }}">
+                    </div> -->
+
+                    <!-- <div class="mb-3">
+                        <label class="form-label">Your Profit %</label>
+
+                        <select class="form-select" id="profitSelect" name="profit_choice"
+                            onchange="toggleCustomProfit()">
+                            <option value="10" {% if form_data.get('profit')=='10' %}selected{% endif %}>10%
+                            </option>
+                            <option value="20" {% if form_data.get('profit')=='20' %}selected{% endif %}>20%
+                            </option>
+                            <option value="30" {% if form_data.get('profit', '30' )=='30' %}selected{% endif %}>30%
+                            </option>
+                            <option value="50" {% if form_data.get('profit')=='50' %}selected{% endif %}>50%
+                            </option>
+                            <option value="custom" {% if form_data.get('profit') not in ['10','20','30','50'] and
+                                form_data.get('profit') %} selected {% endif %}>Custom</option>
+                        </select>
+
+                        <input type="number" step="0.1" name="profit" id="customProfit" class="form-control mt-2"
+                            placeholder="Enter custom %" value="{{ form_data.get('profit', '30') }}"> -->
+                    <!-- <input type="number" name="profit" id="customProfit" class="form-control mt-2"
+                            placeholder="Enter custom %" value="{{ form_data.get('profit', '') }}" {% if
+                            form_data.get('profit_choice')=='custom' %} style="display:block" {% else %}
+                            style="display:none;" {% endif %}>
+
+                    </div> -->
+
+                    <div class="mb-3">
+                        <label class="form-label">Your Profit %</label>
+
+                        <div class="input-group">
+                            <input type="number" step="0.1" name="profit" id="profitInput" class="form-control"
+                                value="{{ form_data.get('profit', '30') }}" readonly>
+
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown">
+                                %
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                <li><a class="dropdown-item" onclick="setProfit(10)">10%</a></li>
+                                <li><a class="dropdown-item" onclick="setProfit(20)">20%</a></li>
+                                <li><a class="dropdown-item" onclick="setProfit(30)">30%</a></li>
+                                <li><a class="dropdown-item" onclick="setProfit(50)">50%</a></li>
+                                <li><a class="dropdown-item" onclick="setCustom()">Custom</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" name="action" value="calculate" class="btn btn-primary">
+                            Calculate
+                        </button>
+
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.location.href='/'">
+                            Clear
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        {% if result %}
+        <div class="result-card mt-4">
+
+            <h5 class="text-center mb-3 result-title">Result</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="result-box">
+                        <span class="result-label">Conversion Rate</span>
+                        <span class="result-value">{{ result.conversion }}%</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="result-box">
+                        <span class="result-label">Estimated Buyers</span>
+                        <span class="result-value">{{ result.buyers }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="result-box highlight">
+                        <span class="result-label">Total Revenue</span>
+                        <span class="result-value">{{ result.currency }} {{ result.deal }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="result-box highlight profit">
+                        <span class="result-label">My Share</span>
+                        <span class="result-value">{{ result.currency }} {{ result.profit }}</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+
+    </div>
+
+</body>
+
+</html>
