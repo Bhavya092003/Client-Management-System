@@ -48,11 +48,17 @@ Version Control	Git, GitHub
 **📁 Project Structure**
 project-root/
 │
+
 ├── app.py
+
 ├── templates/
+
 ├── static/
+
 ├── instance/        # (Ignored in Git - contains database)
+
 ├── .gitignore
+
 └── README.md
 
 **⚙️ Installation & Setup**
@@ -60,17 +66,17 @@ project-root/
 git clone https://github.com/Bhavya092003/Client-Management-System.git
 cd Client-Management-System
 
-2. Create a virtual environment (optional but recommended)
+3. Create a virtual environment (optional but recommended)
 python -m venv venv
 venv\Scripts\activate   # Windows
 
-3. Install dependencies
+4. Install dependencies
 pip install flask
 
-4. Run the application
+5. Run the application
 python app.py
 
-5. Open in browser
+6. Open in browser
 http://127.0.0.1:5000/
 
 
